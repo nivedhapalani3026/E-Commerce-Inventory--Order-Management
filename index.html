@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>E-Commerce Inventory & Orders</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .product-card {
+      border: 1px solid #ccc; padding: 10px; margin: 10px;
+      border-radius: 8px; width: 220px; display: inline-block; vertical-align: top;
+    }
+    .btn { padding: 5px 10px; border: none; border-radius: 5px; cursor: pointer; margin-top: 5px; }
+    .btn-order { background: #28a745; color: white; }
+    #order-output { margin-top: 20px; font-weight: bold; color: darkblue; }
+  </style>
+</head>
+<body>
+  <h2>🛒 E-Commerce Inventory & Order Management</h2>
+  <div id="products"></div>
+  <div id="order-output"></div>
+
+  <script>
+    // 1. Store products in objects
+    const products = [
+      { id: 1, name: "Laptop", price: 50000, stock: 5, supplier: { email: "tech@shop.com" } },
+      { id: 2, name: "Headphones", price: 2000, stock: 10 }, // No supplier
+      { id: 3, name: "Smartphone", price: 25000, stock: 3, supplier: { email: "mobile@shop.com" } },
+    ];
+
+    const productContainer = document.getElementById("products");
+    const orderOutput = document.getElementById("order-output");
+
+    // 2. Object destructuring to display name and price
+    products.forEach(product => {
+      const { name, price, stock } = product;
+      const card = document.createElement("div");
+      card.className = "product-card";
+      card.innerHTML = `
+        <h3>${name}</h3>
+        <p>Price: ₹${price}</p>
+        <p>Stock: ${stock}</p>
+        <button class="btn btn-order" onclick="placeOrder(${product.id})">Order</button>
+      `;
+      productContainer.appendChild(card);
+    });
+
+    // 3. Update stock using spread operator
+    function updateStock(productId) {
+      const product = products.find(p => p.id === productId);
+      if (product && product.stock > 0) {
+        const updated = { ...product, stock: product.stock - 1 };
+        const index = products.findIndex(p => p.id === productId);
+        products[index] = updated;
+        return updated;
+      }
+      return null;
+    }
+
+    // 4. Rest parameter to calculate total price
+    function getTotal(...items) {
+      return items.reduce((sum, item) => sum + item.price, 0);
+    }
+
+    // 5. Order function with template literals
+    function placeOrder(productId) {
+      const product = updateStock(productId);
+
+      if (!product) {
+        orderOutput.innerHTML = `<p style="color:red">❌ Sorry, product out of stock!</p>`;
+        return;
+      }
+
+      const total = getTotal(product);
+      const supplierEmail = product.supplier?.email || "Not Available";
+
+      orderOutput.innerHTML = `
+        ✅ Order Confirmed!<br>
+        Product: <b>${product.name}</b><br>
+        Price: ₹${product.price}<br>
+        Remaining Stock: ${product.stock}<br>
+        Supplier Email: ${supplierEmail}<br>
+        Total Bill: ₹${total}
+      `;
+    }
+  </script>
+</body>
+</html>
